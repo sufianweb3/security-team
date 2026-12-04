@@ -1,6 +1,6 @@
 ---
 name: sentinel-bounty-desk
-description: "Bug Bounty Team: audit a bounty program the user chose, verify hard, and prepare drafts the user submits. Use when the target is a bug bounty or VDP program."
+description: "Bug Bounty Team: audit a bounty program the user chose, verify hard and prepare drafts the user submits. Use when the target is a bug bounty or VDP program."
 license: MIT
 metadata:
   project: sentinel-auditor

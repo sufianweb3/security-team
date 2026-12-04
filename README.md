@@ -31,7 +31,7 @@ bug bounty desk: [docs/HERMES.md](docs/HERMES.md).
 - **Controls don't depend on the model.** Read-only behaviour is enforced by a central policy,
   per-agent least-privilege harness permissions, a universal pre-tool hook, a scope-gated CLI as
   the only shell surface, immutable target snapshots, an SSRF-hardened GET/HEAD-only network
-  guard, and optional container isolation. **216 automated tests** verify these without an LLM.
+  guard and optional container isolation. **216 automated tests** verify these without an LLM.
 - **Evidence or it didn't happen.** Every agent finding's code excerpt is checked against the
   immutable snapshot. Invented files are rejected; invented excerpts are demoted to
   `unverified_hypothesis`. Agents cannot confirm their own findings, and "the models agree" is

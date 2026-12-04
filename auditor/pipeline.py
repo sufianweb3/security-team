@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from . import audit_log
-from .adapters import builtin, external
+from .adapters import builtin, external, solidity
 from .findings import Ledger
 from .ingest import ingest_all
 from .inventory import inventory, write_inventory
@@ -109,6 +109,7 @@ class Run:
             ("gitleaks", lambda: external.gitleaks(tdir, target_id, self.work, self.log_path), True),
             ("osv-scanner", lambda: external.osv(tdir, target_id, self.work, self.log_path), bool(inv["manifests"])),
             ("builtin-supplychain", lambda: builtin.supply_chain(tdir, target_id), True),
+            ("builtin-solidity", lambda: solidity.analyze(tdir, target_id), "solidity" in inv["languages"]),
         ]
         gitleaks_ok = True
         for name, fn, applies in analyzers:

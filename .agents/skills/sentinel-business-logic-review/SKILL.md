@@ -19,3 +19,17 @@ metadata:
    integer/rounding, unchecked return values. Never sign, simulate on mainnet forks against
    live state, or submit transactions.
 5. Financial impact goes to sentinel-severity; do not invent amounts here.
+
+## DeFi invariants worth checking first
+Treat `builtin-solidity` hits as leads. Then reason about what patterns cannot see:
+| Area | Invariant to test against the code |
+|---|---|
+| Accounting | Shares and assets stay consistent, including the first depositor and donations |
+| Rounding | Rounding always favors the protocol; no zero-share or zero-cost path |
+| Prices | No price comes from state movable in one transaction; staleness and decimals checked |
+| Reentrancy | Cross-function and read-only reentrancy, token hooks (ERC-777, ERC-721, ERC-1155) |
+| Tokens | Fee-on-transfer, rebasing, missing return values, blocklists |
+| Access | Every state-changing external function has a deliberate caller rule |
+| Signatures | Nonce, deadline, chain id and contract address are all bound |
+| Upgrades | Initializers guarded, storage layout preserved, upgrade authority narrow |
+| Liveness | Unbounded loops or one failing recipient cannot lock funds |

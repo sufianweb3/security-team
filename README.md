@@ -20,6 +20,12 @@ reads `AGENTS.md` + Agent Skills can drive it too.
 > state-changing requests, and never submits a bug bounty report. An unconfirmed scope means
 > offline analysis only.
 
+## Hermes Agent
+Run the same 12 roles in a locked-down Hermes profile, with an on-demand audit desk and a
+bug bounty desk: [docs/HERMES.md](docs/HERMES.md).
+
+    hermes profile create sentinel && python3 scripts/install_hermes.py
+
 ## Why Sentinel Auditor
 
 - **Controls don't depend on the model.** Read-only behaviour is enforced by a central policy,

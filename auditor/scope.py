@@ -18,7 +18,7 @@ try:
 except ImportError:  # pragma: no cover
     jsonschema = None
 
-from .policy import PROJECT_ROOT, PolicyError
+from .policy import PROJECT_ROOT, PolicyError, check_source_path, require
 
 SCHEMA_PATH = PROJECT_ROOT / "schemas" / "scope.schema.json"
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}([0-9a-f]{24})?$")
@@ -153,8 +153,15 @@ def _host_match(host: str, pattern: str) -> bool:
 
 def load_scope(path: str | Path) -> Scope:
     p = Path(path)
+    require(check_source_path(p))
     text = p.read_text(encoding="utf-8")
-    raw = json.loads(text) if p.suffix == ".json" else yaml.safe_load(text)
+    try:
+        raw = json.loads(text) if p.suffix == ".json" else yaml.safe_load(text)
+    except (json.JSONDecodeError, yaml.YAMLError) as exc:
+        mark = getattr(exc, "problem_mark", None)
+        line = mark.line + 1 if mark else getattr(exc, "lineno", "?")
+        # never echo the parser snippet: the path is caller-controlled
+        raise PolicyError(f"scope file is not valid YAML/JSON (line {line})") from None
     if not isinstance(raw, dict):
         raise PolicyError("scope file is not a mapping")
     scope = Scope(raw=raw, path=p)

@@ -80,8 +80,15 @@ class Run:
         (self.dir / "ingest.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
         return info
 
+    def target_dir(self, target_id: str) -> Path:
+        """The snapshot directory of an ingested target; anything else is refused."""
+        ingested = {p.name for p in self.targets_base.iterdir() if p.is_dir()} if self.targets_base.is_dir() else set()
+        if target_id not in ingested:
+            raise PolicyError(f"target {target_id!r} is not an ingested snapshot")
+        return self.targets_base / target_id
+
     def inventory_target(self, target_id: str) -> dict[str, Any]:
-        tdir = self.targets_base / target_id
+        tdir = self.target_dir(target_id)
         inv = inventory(tdir, target_id)
         write_inventory(inv, self.dir / "inventory" / f"{target_id}.json")
         self._inventory[target_id] = inv
@@ -94,9 +101,7 @@ class Run:
 
     def analyze_target(self, target_id: str) -> None:
         """Run every applicable deterministic analyzer over one ingested target."""
-        tdir = self.targets_base / target_id
-        if not tdir.is_dir():
-            raise PolicyError(f"target {target_id} not ingested")
+        tdir = self.target_dir(target_id)
         inv = self._inventory.get(target_id) or self.inventory_target(target_id)
         analyzers = [
             ("semgrep", lambda: external.semgrep(tdir, target_id, self.work, self.log_path), bool(inv["languages"])),

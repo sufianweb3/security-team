@@ -16,7 +16,7 @@ import stat
 from pathlib import Path
 
 from . import audit_log
-from .policy import PolicyError, load_policy, project_root, targets_root
+from .policy import PolicyError, check_source_path, load_policy, project_root, require, targets_root
 from .sandbox import run_tool
 from .scope import Scope
 
@@ -66,11 +66,13 @@ def snapshot_dir(src: Path, dest: Path, scope: Scope, log_path: Path) -> dict:
     src = src.resolve()
     if not src.is_dir():
         raise PolicyError(f"local path not found: {src}")
+    require(check_source_path(src))
     if dest.exists():
         _make_writable(dest)
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
     files = total = skipped_links = skipped_big = 0
+    skipped_creds: list[str] = []
     manifest = hashlib.sha256()
     skip = set(lim["skip_dirs"])
     for dirpath, dirnames, filenames in os.walk(src, followlinks=False):
@@ -82,6 +84,9 @@ def snapshot_dir(src: Path, dest: Path, scope: Scope, log_path: Path) -> dict:
                 skipped_links += 1
                 continue
             if scope.source_excluded(rel):
+                continue
+            if not check_source_path(sp):
+                skipped_creds.append(rel)
                 continue
             size = sp.stat().st_size
             if size > lim["max_file_bytes"]:
@@ -98,7 +103,8 @@ def snapshot_dir(src: Path, dest: Path, scope: Scope, log_path: Path) -> dict:
     if lim["make_read_only"]:
         _make_read_only(dest)
     info = {"files": files, "bytes": total, "skipped_symlinks": skipped_links,
-            "skipped_oversize": skipped_big, "content_sha256": manifest.hexdigest()}
+            "skipped_oversize": skipped_big, "skipped_credential_paths": skipped_creds[:50],
+            "content_sha256": manifest.hexdigest()}
     audit_log.append(log_path, "ingest.local", "ingest", {"src": str(src), "dest": str(dest), **info}, "allow")
     return info
 
@@ -147,6 +153,7 @@ def ingest_all(scope: Scope, log_path: Path) -> dict:
             if not src.is_absolute():
                 src = (scope.path.parent if scope.path else root) / src
             dest = base / item["id"]
+            require(check_source_path(src))
             if src.is_file():
                 if dest.exists():
                     _make_writable(dest)

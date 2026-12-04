@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import fnmatch
 import os
+import re
 import shlex
 from dataclasses import dataclass
 from functools import lru_cache
@@ -127,6 +128,25 @@ def check_read_path(path: str | os.PathLike, policy: dict | None = None) -> Deci
     return Decision(True, "read allowed")
 
 
+def check_source_path(path: str | os.PathLike, policy: dict | None = None) -> Decision:
+    """CLI input files and ingest sources must never be host credential stores.
+    Matches the "~/..." entries of sensitive_read_deny under ANY home, after resolving
+    symlinks. Target-owned files such as a project's .env stay in scope."""
+    policy = policy or load_policy()
+    real = os.path.realpath(os.path.expanduser(str(path))).replace("\\", "/")
+    for pat in policy["paths"]["sensitive_read_deny"]:
+        if not pat.startswith("~/"):
+            continue
+        tail = pat[2:]
+        if tail.endswith("/**"):
+            hit = f"/{tail[:-3]}/" in f"{real}/"
+        else:
+            hit = real.endswith("/" + tail)
+        if hit:
+            return Decision(False, f"host credential path denied: {path}")
+    return Decision(True, "source allowed")
+
+
 def check_command(command: str, policy: dict | None = None,
                   allowed_subcommands: list[str] | None = None) -> Decision:
     """Shell commands are allowed only if they invoke the auditor CLI with an
@@ -138,6 +158,8 @@ def check_command(command: str, policy: dict | None = None,
     for bad in policy["commands"]["forbidden_substrings"]:
         if bad in cmd:
             return Decision(False, f"shell metacharacter {bad!r} not allowed")
+    if re.search(r"%[A-Za-z_][A-Za-z0-9_()]*%", cmd):
+        return Decision(False, "environment variable expansion not allowed")
     prefix = next((p for p in policy["commands"]["allowed_prefixes"] if cmd.startswith(p)), None)
     if prefix is None:
         return Decision(False, "only 'python -m auditor <subcommand>' may be executed")

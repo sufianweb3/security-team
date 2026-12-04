@@ -4,6 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 HOOK = ROOT / "hooks" / "policy_guard.py"
 
@@ -73,3 +75,14 @@ def test_read_sensitive_blocked():
 def test_neutral_tools_allowed():
     assert run({"tool_name": "task", "tool_input": {}}) == 0
     assert run({"tool_name": "TodoWrite", "tool_input": {}}) == 0
+
+
+@pytest.mark.parametrize("arg", ['"$AWS_SECRET_ACCESS_KEY"', "${HOME}", "$HOME", "%USERPROFILE%"])
+def test_block_environment_variable_expansion(arg):
+    cmd = f"python -m auditor findings set-status r i --reviewer v --status potential --rationale {arg}"
+    assert run({"tool_name": "Bash", "tool_input": {"command": cmd}}) == 2
+
+
+def test_percent_in_prose_still_allowed():
+    cmd = 'python -m auditor findings set-status r i --reviewer v --status potential --rationale "50% of routes lack auth"'
+    assert run({"tool_name": "Bash", "tool_input": {"command": cmd}}) == 0

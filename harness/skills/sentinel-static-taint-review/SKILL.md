@@ -22,3 +22,13 @@ commands; os.path.join/open/send_file with user paths (no safe_join/realpath con
 pickle/yaml.load/marshal/ObjectInputStream/BinaryFormatter; template rendering of user strings;
 outbound HTTP to user-controlled URLs (SSRF); eval/exec/Function; XML parsers with entities.
 Never write or run a payload to "prove" it.
+
+## LLM and agent applications
+Model output is untrusted input, and so is anything the model reads (pages, files, emails).
+| Check | Finding when |
+|---|---|
+| Output to sink | Model output reaches eval, shell, SQL, file paths, HTML or outbound URLs unchecked |
+| Tool authority | A tool acts with more rights than the requesting user, or without confirmation for state changes |
+| Injection path | Third-party content enters the same context that can call sensitive tools |
+| Data exposure | Secrets or other tenants' data can reach the prompt, logs or retrieval results |
+| Cost | Unauthenticated or unbounded model calls |

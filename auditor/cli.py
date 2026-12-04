@@ -15,7 +15,7 @@ from .adapters import builtin
 from .findings import Ledger
 from .netguard import NetGuard
 from .pipeline import Run, find_run_dir, run_all
-from .policy import PolicyError, check_write_path, load_policy, require
+from .policy import PolicyError, check_source_path, check_write_path, load_policy, require
 from .redact import redact_obj
 from .scope import load_scope
 
@@ -100,7 +100,11 @@ def cmd_fetch(a):
 
 def cmd_openapi(a):
     run = Run.load(a.run)
-    findings, cov = builtin.openapi(run.targets_base / a.target, a.target, a.spec)
+    tdir = run.target_dir(a.target)
+    spec = (tdir / a.spec).resolve()
+    if tdir.resolve() not in spec.parents or not spec.is_file():
+        raise PolicyError("--spec must be a file inside the target snapshot (path relative to the target)")
+    findings, cov = builtin.openapi(tdir, a.target, spec.relative_to(tdir.resolve()).as_posix())
     for f in findings:
         run.ledger.add(f, run.targets_base, actor="builtin-openapi")
     run.coverage["tools"]["builtin-openapi"] = cov
@@ -110,7 +114,7 @@ def cmd_openapi(a):
 
 def cmd_supplychain(a):
     run = Run.load(a.run)
-    findings, cov = builtin.supply_chain(run.targets_base / a.target, a.target)
+    findings, cov = builtin.supply_chain(run.target_dir(a.target), a.target)
     for f in findings:
         run.ledger.add(f, run.targets_base, actor="builtin-supplychain")
     run.coverage["tools"]["builtin-supplychain"] = cov
@@ -175,6 +179,7 @@ def cmd_score(a):
 
 def cmd_financial(a):
     if a.action == "check":
+        require(check_source_path(a.file))
         est = json.loads(Path(a.file).read_text(encoding="utf-8"))
         try:
             return _out({"valid": True, "estimate": financial.validate(est)})

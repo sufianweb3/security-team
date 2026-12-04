@@ -3,7 +3,7 @@
 **A read-only, evidence-driven, multi-agent security auditor for authorized source code, repositories, API specs, configs, and passively observed websites.**
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-155%20passing-2ea44f)](#testing)
+[![Tests](https://img.shields.io/badge/tests-216-2ea44f)](#testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 [![Mode: read-only](https://img.shields.io/badge/mode-read--only-critical)](#safety-model)
 [![Harnesses](https://img.shields.io/badge/harnesses-OpenCode%20%7C%20Claude%20Code%20%7C%20Codex-6f42c1)](#the-agent-team)
@@ -20,12 +20,18 @@ reads `AGENTS.md` + Agent Skills can drive it too.
 > state-changing requests, and never submits a bug bounty report. An unconfirmed scope means
 > offline analysis only.
 
+## Hermes Agent
+Run the same 12 roles in a locked-down Hermes profile, with an on-demand audit desk and a
+bug bounty desk: [docs/HERMES.md](docs/HERMES.md).
+
+    hermes profile create sentinel && python3 scripts/install_hermes.py
+
 ## Why Sentinel Auditor
 
 - **Controls don't depend on the model.** Read-only behaviour is enforced by a central policy,
   per-agent least-privilege harness permissions, a universal pre-tool hook, a scope-gated CLI as
   the only shell surface, immutable target snapshots, an SSRF-hardened GET/HEAD-only network
-  guard, and optional container isolation. **155 automated tests** verify these without an LLM.
+  guard and optional container isolation. **216 automated tests** verify these without an LLM.
 - **Evidence or it didn't happen.** Every agent finding's code excerpt is checked against the
   immutable snapshot. Invented files are rejected; invented excerpts are demoted to
   `unverified_hypothesis`. Agents cannot confirm their own findings, and "the models agree" is
@@ -226,7 +232,7 @@ system is secure. See [docs/RISK_METHODOLOGY.md](docs/RISK_METHODOLOGY.md),
 | `rules/semgrep/` | Bundled MIT rule pack |
 | `fixtures/vulnapp/` | Intentionally vulnerable training fixture + ground truth (never run it) |
 | `examples/vulnapp-audit/` | Real output of the example assessment |
-| `tests/` | 155 tests: policy, scope, network, hook, evidence, scoring, e2e, harness configs |
+| `tests/` | 216 tests: policy, scope, network, hook, evidence, scoring, e2e, harness configs |
 | `docs/` | Architecture, threat model, methodologies, setup, limitations, resources |
 
 ## Documentation
@@ -249,7 +255,7 @@ The suite covers policy enforcement, scope validation, SSRF/network guards, the 
 evidence verification, deduplication, CVSS and financial rules, business-impact rules, report
 schemas, harness configuration sync, and an end-to-end audit of the fixture.
 
-Current status: **155 passed** on Linux (build environment) and Windows. The external scanners
+Current status: **215 passed, 1 skipped (root)** on Linux with Python 3.13. The external scanners
 degrade gracefully when absent — the report lists reduced coverage instead of silently passing.
 
 ## Status and limitations

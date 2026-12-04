@@ -72,7 +72,7 @@ commands:
     - "python3 -m auditor "
     - "py -m auditor "
   # Shell metacharacters that could chain or redirect commands.
-  forbidden_substrings: [";", "&&", "||", "|", "`", "$(", ">", "<", "\n", "\r", "&"]
+  forbidden_substrings: [";", "&&", "||", "|", "`", "$", ">", "<", "\n", "\r", "&"]   # "$" also blocks env expansion
   # Sub-commands of the CLI an agent may call. Per-agent narrowing happens in
   # harness/agents.yaml and the generated harness configs.
   allowed_subcommands:

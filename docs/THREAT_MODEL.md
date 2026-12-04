@@ -83,3 +83,9 @@ scope's in-scope hosts, or use host firewall rules, or the fully offline profile
   but do not replace the harness sandbox.
 - Supply-chain trust ultimately rests on the pinned hashes in `scripts/install_tools.py`;
   verify them against the vendors before first use.
+
+## Path and expansion boundaries
+- `--target` and a finding's `target_id` must name an ingested snapshot; `--spec` stays inside it.
+- CLI input files and ingest sources may not be host credential paths.
+- The command policy rejects environment variable expansion.
+- Hermes uses its own guard (`hooks/hermes_guard.py`); see [HERMES.md](HERMES.md) for its limits.

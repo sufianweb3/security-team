@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import yaml  # noqa: E402
+from materialize_fixture import materialize  # noqa: E402
 
 from auditor.policy import load_policy  # noqa: E402
 
@@ -296,6 +297,7 @@ def check_env() -> int:
 
 
 def main() -> int:
+    materialize()  # generated fixture needed by the demo audit and the tests
     ap = argparse.ArgumentParser(description="Render Sentinel harness configs")
     ap.add_argument("--harness", choices=["opencode", "claude", "codex", "all"], default="all")
     ap.add_argument("--profile", default=MODELS["default_profile"],

@@ -118,9 +118,12 @@ def _verify_http(ev: dict[str, Any], http_dir: Path) -> tuple[bool, str]:
 
 
 def locations_exist(f: dict[str, Any], targets_base: Path) -> tuple[bool, str]:
-    tdir = targets_base / f.get("target_id", "")
+    tid = f.get("target_id", "")
+    tdir = targets_base / tid
     for loc in f["locations"]:
         if loc.get("file"):
+            if tid in ("", ".", "..") or "/" in tid or "\\" in tid or Path(tid).is_absolute():
+                return False, f"target_id {tid!r} is not an ingested snapshot"
             p = (tdir / loc["file"]).resolve()
             if tdir.resolve() not in p.parents or not p.is_file():
                 return False, f"location file not found in snapshot: {loc['file']}"
